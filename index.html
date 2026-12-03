@@ -920,6 +920,42 @@ table.tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
     },
   });
 
+  // 1b) VENDAS STONE — layout novo do portal (CNPJ;LOJA;...;IDENTIFICADOR DA COBRANÇA;...;ÚLTIMO STATUS)
+  LEITORES.push({
+    tipo: 'vendas_stone',
+    rotulo: 'Vendas — maquininhas Stone',
+    reconhece: (l) => acharCabecalho(l, ['IDENTIFICADOR DA COBRANÇA', 'FORMA DE PAGAMENTO', 'VALOR BRUTO', 'VALOR LÍQUIDO']),
+    ler(linhas, cab) {
+      const c = cab.col;
+      const vendas = [], avisos = [];
+      let ignoradas = 0;
+      for (let i = cab.linha + 1; i < linhas.length; i++) {
+        const r = linhas[i];
+        if (!r || vazio(r[c('IDENTIFICADOR DA COBRANÇA')])) continue;
+        if (invalida(r[c('ÚLTIMO STATUS')])) { ignoradas++; continue; }
+        const dh = dataHora(r[c('DATA DA AUTORIZAÇÃO')] || r[c('DATA DE CAPTURA')]);
+        const forma = formaStone(r[c('FORMA DE PAGAMENTO')]); // "Debito Pre-pago" conta como débito
+        let bruto = cent(r[c('VALOR BRUTO ATUALIZADO')]);
+        if (bruto === null) bruto = cent(r[c('VALOR BRUTO')]);
+        if (!dh.data || !forma || bruto === null) { avisos.push(`Linha ${i + 1} da Stone não reconhecida.`); continue; }
+        const unificado = Math.abs(cent(r[c('DESCONTO UNIFICADO')]) || 0);
+        const separado = Math.abs(cent(r[c('DESCONTO DE VENDA')]) || 0) + Math.abs(cent(r[c('DESCONTO DE ANTECIPAÇÃO')]) || 0);
+        const taxa = Math.max(unificado, separado);
+        const liq = cent(r[c('VALOR LÍQUIDO')]);
+        vendas.push({
+          uid: 'S:' + texto(r[c('IDENTIFICADOR DA COBRANÇA')]),
+          origem: 'stone', data: dh.data, hora: dh.hora || '', forma,
+          subtipo: texto(r[c('FORMA DE PAGAMENTO')]), bandeira: texto(r[c('BANDEIRA')]),
+          maquininha: texto(r[c('NÚMERO DE SÉRIE')]), parcelas: num(r[c('NÚMERO DE PARCELAS')]) || 1,
+          bruto, taxaExtrato: taxa, liquidoExtrato: liq !== null ? liq : bruto - taxa,
+          prazo: '', status: texto(r[c('ÚLTIMO STATUS')]),
+        });
+      }
+      if (ignoradas) avisos.push(`${ignoradas} venda(s) cancelada(s)/estornada(s) ignorada(s).`);
+      return { vendas, despesas: [], entradas: [], avisos };
+    },
+  });
+
   // 2) VENDAS ITAÚ / REDE (Excel "extrato para simples conferência")
   LEITORES.push({
     tipo: 'vendas_itau',
