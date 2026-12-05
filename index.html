@@ -286,6 +286,29 @@ table.tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .modal-fundo { position: fixed; inset: 0; background: var(--veu); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
 .modal { background: var(--sup); border: 1px solid var(--borda); border-radius: 20px; padding: 28px; width: 540px; max-width: 100%; max-height: 92vh; overflow: auto; box-shadow: var(--sombra-f); }
 .modal h2 { font-size: 1.3rem; margin-bottom: 8px; }
+.modal.larga { width: 1060px; }
+.lote-abas { display: flex; gap: 6px; margin: 14px 0 12px; border-bottom: 1.5px solid var(--borda); }
+.lote-abas button { border: 0; background: none; padding: 10px 16px; font-weight: 700; color: var(--texto2); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1.5px; border-radius: 8px 8px 0 0; }
+.lote-abas button.ativo { color: var(--prim); border-bottom-color: var(--prim); }
+.lote-tab-wrap { overflow: auto; max-height: 46vh; border: 1px solid var(--borda); border-radius: 12px; }
+table.lote { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.lote th { background: var(--sup2); text-align: left; font-weight: 700; color: var(--texto2); padding: 9px 8px; position: sticky; top: 0; white-space: nowrap; z-index: 1; }
+.lote td { padding: 5px 6px; border-top: 1px solid var(--linha); vertical-align: middle; }
+.lote .campo { padding: 8px 9px; min-width: 0; }
+.lote select[data-c=forma] { min-width: 112px; } .lote select[data-c=cat] { min-width: 190px; } .lote input[type=date] { min-width: 150px; }
+.lote td.n { width: 30px; text-align: center; color: var(--suave); font-size: .82rem; }
+.lote td.dir, .lote th.dir { text-align: right; }
+.lote input.v { text-align: right; width: 118px; }
+.lote tr.erro td { background: color-mix(in srgb, var(--ruim) 10%, transparent); }
+.lote tr.dup td:first-child { box-shadow: inset 3px 0 0 var(--manual-t, #eda100); }
+.lote .rm { border: 0; background: none; cursor: pointer; color: var(--suave); font-size: 1rem; padding: 6px 8px; border-radius: 8px; }
+.lote .rm:hover { background: var(--hover); color: var(--ruim); }
+.lote .linha-erro { color: var(--ruim); font-size: .82rem; padding: 0 8px 6px; }
+.lote-rodape { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; }
+.lote-total { font-weight: 800; }
+.lote-dias { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.lote-dias span { background: var(--sup2); border: 1px solid var(--borda); border-radius: 999px; padding: 3px 10px; font-size: .82rem; }
+.lote-colar { width: 100%; min-height: 120px; font-family: inherit; }
 .modal-acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; flex-wrap: wrap; }
 .toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
 .toast { background: var(--escuro); color: var(--escuro-txt); padding: 12px 20px; border-radius: 12px; font-weight: 600; box-shadow: var(--sombra-f); max-width: 92vw; animation: sobe .25s ease-out; }
@@ -547,7 +570,7 @@ table.tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
     <section id="pag-dias" class="oculto">
       <div class="cab-pag">
         <div><h2>Fechamento diário</h2><div class="suave">O dinheiro vem do PDV; para corrigir, digite o valor e aperte Enter. Clique em um dia para ver o detalhe ou <b>editar qualquer valor</b> dele. Valores mudados à mão aparecem com ✎.</div></div>
-        <button class="btn btn-prim" id="b-lancar-dia">＋ Lançar / editar um dia</button>
+        <div class="linha" style="gap:10px"><button class="btn btn-claro" id="b-lote-din">📋 Dinheiro de vários dias</button><button class="btn btn-prim" id="b-lancar-dia">＋ Lançar / editar um dia</button></div>
       </div>
       <div class="filtros" id="fd-filtros">
         <label class="filtro-rot">De <input type="date" id="fd-de" class="campo campo-data"></label>
@@ -595,7 +618,7 @@ table.tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
     <section id="pag-despesas" class="oculto">
       <div class="cab-pag">
         <div><h2>Despesas</h2><div class="suave" id="d-sub"></div></div>
-        <button class="btn btn-prim" id="b-nova-desp">＋ Lançar despesa (dinheiro, etc.)</button>
+        <div class="linha" style="gap:10px"><button class="btn btn-claro" id="b-lote-desp">📋 Lançar várias (lista)</button><button class="btn btn-prim" id="b-nova-desp">＋ Lançar despesa (dinheiro, etc.)</button></div>
       </div>
       <div class="chips" id="d-chips"></div>
       <div class="filtros">
@@ -2010,7 +2033,7 @@ function travarBotoes(m) {
 }
 /** Mostra o erro no modal; se o modal já fechou, mostra como aviso. */
 function erroEm(m, sel, texto) { const e = $(sel, m); if (e && document.body.contains(e)) e.textContent = texto; else toast(texto, 'erro'); }
-function fecharModal(v) { $('#modal-fundo').classList.add('oculto'); $('#modal').innerHTML = ''; const f = aoFechar; aoFechar = null; if (f) f(v); }
+function fecharModal(v) { $('#modal-fundo').classList.add('oculto'); $('#modal').innerHTML = ''; $('#modal').classList.remove('larga'); const f = aoFechar; aoFechar = null; if (f) f(v); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aoFechar) fecharModal(null); });
 function confirmar(titulo, texto, ok) {
   return modal(`<h2>${esc(titulo)}</h2><p class="suave">${esc(texto)}</p><div class="modal-acoes"><button class="btn btn-claro" data-a="n">Voltar</button><button class="btn btn-prim" data-a="s" autofocus>${esc(ok || 'Confirmar')}</button></div>`,
@@ -3343,6 +3366,269 @@ function editarDespesa(x) {
     };
   });
 }
+
+// ------------------------------------------------------------- lançamento em lista
+// Várias despesas (dias iguais ou diferentes) e dinheiro de vários dias, numa tela só.
+// Usa as mesmas ações de sempre (salvarDespesa / salvarDinheiro), uma linha por vez:
+// o que der certo sai da lista; o que der erro fica, com o motivo.
+$('#b-lote-desp').onclick = () => lancarEmLista('despesas');
+$('#b-lote-din').onclick = () => lancarEmLista('dinheiro');
+const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function diaSemanaDe(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? DIAS_SEMANA[new Date(d + 'T12:00:00').getDay()] : ''; }
+function lerDataLista(t, ano) {
+  t = String(t || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2}|\d{4}))?$/);
+  if (!m) return null;
+  const a = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : ano;
+  const d = a + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  const dt = new Date(d + 'T12:00:00');
+  return dt.getMonth() + 1 === Number(m[2]) && dt.getDate() === Number(m[1]) ? d : null;
+}
+/** Lê texto colado (Excel ou lista simples). Uma linha só com data vale para as linhas seguintes. */
+function lerListaColada(texto, ref, modo) {
+  const linhas = [], falhas = [];
+  let diaAtual = null;
+  String(texto).split(/\r?\n/).forEach((bruta, i) => {
+    const l = bruta.trim();
+    if (!l) return;
+    const partes = l.split(/\t|;/).map((s) => s.trim()).filter(Boolean);
+    const toks = (partes.length > 1 ? partes : l.split(/\s+/)).filter((t) => t !== 'R$');
+    let data = null;
+    const resto = [];
+    toks.forEach((t) => { const d = data === null ? lerDataLista(t, ref.slice(0, 4)) : null; if (d) data = d; else resto.push(t); });
+    if (data && !resto.length) { diaAtual = data; return; }
+    let iv = -1;
+    for (let k = resto.length - 1; k >= 0; k--) if (/^R?\$?\d+([.,]\d{3})*([.,]\d{1,2})?$/.test(resto[k])) { iv = k; break; }
+    const valor = iv >= 0 ? lerReais(resto.splice(iv, 1)[0]) : null;
+    const dia = data || diaAtual;
+    const forn = resto.join(' ').replace(/^[-–—:]+\s*|\s*[-–—:]+$/g, '');
+    if (valor === null || Number.isNaN(valor) || !dia || (modo === 'despesas' && !forn)) { falhas.push(`Linha ${i + 1}: “${l.slice(0, 50)}”`); return; }
+    linhas.push({ data: dia, forn, valor: reaisCampo(valor) });
+  });
+  return { linhas, falhas };
+}
+function lancarEmLista(abaInicial) {
+  const cats = est.inicio.categorias.map((c) => c.nome);
+  const hoje = est.inicio.hoje;
+  const ref = hoje.slice(0, 7) === est.mes ? hoje : est.mes + '-01';
+  let seq = 0;
+  const novaDesp = (base) => ({ id: ++seq, data: base ? base.data : ref, forn: '', desc: '', cat: '', forma: base ? base.forma : 'Dinheiro', valor: '', erro: '' });
+  const novoDin = (base) => ({ id: ++seq, data: base ? proximoDia(base.data) : ref, valor: '', erro: '' });
+  function proximoDia(d) { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + 1); return x.toISOString().slice(0, 10); }
+  const S = { aba: abaInicial, desp: [novaDesp(), novaDesp(), novaDesp()], din: [novoDin(), novoDin(), novoDin()], colar: false };
+  S.din[1].data = proximoDia(S.din[0].data); S.din[2].data = proximoDia(S.din[1].data);
+  const vazia = (r) => !String(r.valor).trim() && !String(r.forn || '').trim();
+  const valorDe = (r) => { const v = lerReais(r.valor); return v; };
+  const diaDoMes = (d) => est.resumo && est.resumo.dias.find((x) => x.data === d);
+
+  modal('<div id="lote-raiz"></div>', (m) => {
+    m.classList.add('larga');
+    const raiz = $('#lote-raiz', m);
+    function totais() {
+      if (S.aba === 'despesas') {
+        const val = S.desp.filter((r) => !vazia(r) && valorDe(r) > 0);
+        const porDia = {};
+        val.forEach((r) => { porDia[r.data] = (porDia[r.data] || 0) + valorDe(r); });
+        return { n: val.length, soma: val.reduce((a, r) => a + valorDe(r), 0), porDia };
+      }
+      const val = S.din.filter((r) => String(r.valor).trim() && valorDe(r) !== null && !Number.isNaN(valorDe(r)));
+      const porDia = {};
+      val.forEach((r) => { porDia[r.data] = valorDe(r); });
+      return { n: Object.keys(porDia).length, soma: Object.values(porDia).reduce((a, b) => a + b, 0), porDia };
+    }
+    function pintarRodape() {
+      const t = totais();
+      const dias = Object.keys(t.porDia).sort();
+      $('#lote-total', m).innerHTML = S.aba === 'despesas'
+        ? `${t.n} despesa(s) · <span style="color:var(--ruim)">${fmt(t.soma)}</span> em ${dias.length} dia(s)`
+        : `${t.n} dia(s) · ${fmt(t.soma)} em dinheiro`;
+      $('#lote-dias', m).innerHTML = dias.map((d) => `<span>${dataBR(d).slice(0, 5)} ${diaSemanaDe(d).slice(0, 3)} · <b>${fmt(t.porDia[d])}</b></span>`).join('');
+      // repetidas dentro da lista
+      const vistos = {};
+      $$('#lote-corpo tr', m).forEach((tr) => {
+        const r = (S.aba === 'despesas' ? S.desp : S.din).find((x) => x.id === Number(tr.dataset.id));
+        if (!r) return;
+        const k = S.aba === 'despesas' ? [r.data, (r.forn || '').trim().toLowerCase(), r.valor].join('|') : r.data;
+        const ativa = S.aba === 'despesas' ? !vazia(r) : String(r.valor).trim() !== '';
+        tr.classList.toggle('dup', ativa && vistos[k] === true);
+        tr.title = ativa && vistos[k] === true ? (S.aba === 'despesas' ? 'Parece repetida: mesma data, fornecedor e valor de outra linha.' : 'Este dia aparece duas vezes: vale a última linha.') : '';
+        if (ativa) vistos[k] = true;
+      });
+    }
+    function linhaDesp(r, i) {
+      return `<tr data-id="${r.id}" class="${r.erro ? 'erro' : ''}"><td class="n">${i + 1}</td>
+        <td><input class="campo" type="date" data-c="data" value="${esc(r.data)}"></td>
+        <td><input class="campo" data-c="forn" value="${esc(r.forn)}" maxlength="120" placeholder="Para quem / fornecedor" list="lote-forn"></td>
+        <td><input class="campo" data-c="desc" value="${esc(r.desc)}" maxlength="160" placeholder="opcional"></td>
+        <td><select class="campo" data-c="cat"><option value="">✨ automática</option>${cats.map((c) => `<option ${c === r.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+        <td><select class="campo" data-c="forma">${['Dinheiro', 'PIX', 'Cartão', 'Boleto', 'Outro'].map((f) => `<option ${f === r.forma ? 'selected' : ''}>${f}</option>`).join('')}</select></td>
+        <td class="dir"><input class="campo v" data-c="valor" inputmode="decimal" value="${esc(r.valor)}" placeholder="0,00"></td>
+        <td style="white-space:nowrap"><button class="rm" data-dup="${r.id}" title="Repetir esta linha (cria uma cópia logo abaixo)" aria-label="Repetir esta linha">⧉</button><button class="rm" data-rm="${r.id}" title="Tirar esta linha" aria-label="Tirar esta linha">✕</button></td></tr>${r.erro ? `<tr class="erro"><td></td><td colspan="7" class="linha-erro">⚠️ ${esc(r.erro)}</td></tr>` : ''}`;
+    }
+    function linhaDin(r, i) {
+      const dd = diaDoMes(r.data);
+      const atual = dd ? `${fmt(dd.dinheiro)} <span class="suave peq">${dd.dinheiroManual !== null && dd.dinheiroManual !== undefined ? '✎ digitado' : dd.dinheiroPdv !== null ? 'PDV' : ''}</span>` : '<span class="suave">—</span>';
+      return `<tr data-id="${r.id}" class="${r.erro ? 'erro' : ''}"><td class="n">${i + 1}</td>
+        <td><input class="campo" type="date" data-c="data" value="${esc(r.data)}"></td>
+        <td class="suave" data-sem>${esc(diaSemanaDe(r.data))}</td>
+        <td class="dir" data-atual>${atual}</td>
+        <td class="dir"><input class="campo v" data-c="valor" inputmode="decimal" value="${esc(r.valor)}" placeholder="0,00"></td>
+        <td style="white-space:nowrap"><button class="rm" data-dup="${r.id}" title="Repetir esta linha (cria uma cópia logo abaixo)" aria-label="Repetir esta linha">⧉</button><button class="rm" data-rm="${r.id}" title="Tirar esta linha" aria-label="Tirar esta linha">✕</button></td></tr>${r.erro ? `<tr class="erro"><td></td><td colspan="5" class="linha-erro">⚠️ ${esc(r.erro)}</td></tr>` : ''}`;
+    }
+    function desenhar() {
+      const desp = S.aba === 'despesas';
+      const fornecedores = [...new Set((est.despesas || []).map((x) => x.fornecedor).filter(Boolean))].slice(0, 200);
+      raiz.innerHTML = `<h2>📋 Lançar em lista</h2>
+        <p class="suave" style="margin:0">${desp
+          ? 'Uma linha por despesa. Pode misturar <b>dias diferentes</b> e vários lançamentos no <b>mesmo dia</b>. Na última célula, <b>Enter</b> cria a próxima linha (mantendo a data).'
+          : 'Uma linha por dia. O valor digitado <b>substitui o dinheiro do PDV</b> naquele dia. Enter no valor cria o dia seguinte.'}</p>
+        <div class="lote-abas"><button data-aba="despesas" class="${desp ? 'ativo' : ''}">💸 Despesas</button><button data-aba="dinheiro" class="${desp ? '' : 'ativo'}">💵 Dinheiro do dia</button></div>
+        <datalist id="lote-forn">${fornecedores.map((f) => `<option value="${esc(f)}">`).join('')}</datalist>
+        <div class="lote-tab-wrap"><table class="lote"><thead>${desp
+          ? '<tr><th></th><th>Data</th><th>Fornecedor</th><th>Descrição</th><th>Categoria</th><th>Pago com</th><th class="dir">Valor (R$)</th><th></th></tr>'
+          : '<tr><th></th><th>Data</th><th>Dia</th><th class="dir">Hoje no sistema</th><th class="dir">Dinheiro (R$)</th><th></th></tr>'}</thead>
+          <tbody id="lote-corpo">${(desp ? S.desp : S.din).map((r, i) => (desp ? linhaDesp(r, i) : linhaDin(r, i))).join('')}</tbody></table></div>
+        <div class="linha" style="gap:8px;margin-top:10px"><button class="btn btn-claro btn-peq" id="lote-mais">＋ Linha</button><button class="btn btn-claro btn-peq" id="lote-rep" title="Copia a última linha preenchida">⧉ Repetir a última</button><button class="btn btn-claro btn-peq" id="lote-mais5">＋ 5 linhas</button><button class="btn btn-texto btn-peq" id="lote-colar-b">📎 Colar uma lista</button></div>
+        <div id="lote-colar-caixa" class="${S.colar ? '' : 'oculto'}" style="margin-top:10px">
+          <p class="suave peq" style="margin:0 0 6px">Cole do Excel ou digite. ${desp ? 'Exemplos: <code>05/12 Mixter 120,50</code> · ou uma linha só com a data (<code>06/12</code>) e as despesas do dia embaixo.' : 'Exemplos: <code>05/12 350,00</code> · uma linha por dia.'}</p>
+          <textarea class="campo lote-colar" id="lote-texto" placeholder="${desp ? '05/12\nMixter  120,50\nHortifruti  80\n06/12 Gás 95,00' : '05/12 350,00\n06/12 410,50\n07/12 295'}"></textarea>
+          <div class="linha" style="gap:8px;margin-top:8px"><button class="btn btn-claro btn-peq" id="lote-colar-ok">Colocar na lista</button><span class="suave peq" id="lote-colar-msg"></span></div></div>
+        <div class="lote-rodape"><div><div class="lote-total" id="lote-total"></div><div class="lote-dias" id="lote-dias"></div></div></div>
+        <p class="msg-erro" id="lote-erro"></p>
+        <div class="modal-acoes"><button class="btn btn-claro" data-a="n">Cancelar</button><button class="btn btn-prim" data-a="s">Salvar tudo</button></div>`;
+      ligar();
+      pintarRodape();
+    }
+    function lista() { return S.aba === 'despesas' ? S.desp : S.din; }
+    function acrescentar(n) {
+      for (let k = 0; k < n; k++) { const base = lista()[lista().length - 1]; lista().push(S.aba === 'despesas' ? novaDesp(base) : novoDin(base)); }
+      desenhar();
+      const ult = $$('#lote-corpo tr[data-id]', m).pop();
+      const alvo = ult && $(S.aba === 'despesas' ? '[data-c=forn]' : '[data-c=valor]', ult); if (alvo) alvo.focus();
+    }
+    function ligar() {
+      $$('.lote-abas button', m).forEach((b) => b.onclick = () => { S.aba = b.dataset.aba; desenhar(); });
+      $('#lote-mais', m).onclick = () => acrescentar(1);
+      $('#lote-mais5', m).onclick = () => acrescentar(5);
+      $('#lote-colar-b', m).onclick = () => { S.colar = !S.colar; $('#lote-colar-caixa', m).classList.toggle('oculto', !S.colar); if (S.colar) $('#lote-texto', m).focus(); };
+      $('#lote-colar-ok', m).onclick = () => {
+        const { linhas, falhas } = lerListaColada($('#lote-texto', m).value, ref, S.aba);
+        if (!linhas.length && !falhas.length) { $('#lote-colar-msg', m).textContent = 'Nada para colocar.'; return; }
+        // tira só as linhas em branco; o que já foi digitado fica, e a lista colada entra depois
+        const preenchidas = lista().filter((r) => (S.aba === 'despesas' ? !vazia(r) : String(r.valor).trim() !== ''));
+        lista().splice(0, lista().length, ...preenchidas);
+        linhas.forEach((x) => lista().push(S.aba === 'despesas' ? Object.assign(novaDesp(), { data: x.data, forn: x.forn, valor: x.valor }) : Object.assign(novoDin(), { data: x.data, valor: x.valor })));
+        while (lista().length < 3) lista().push(S.aba === 'despesas' ? novaDesp(lista()[lista().length - 1]) : novoDin(lista()[lista().length - 1]));
+        const msg = `${linhas.length} linha(s) colocadas.` + (falhas.length ? ` Não entendi: ${falhas.join(' · ')}` : '');
+        S.colar = !!falhas.length; desenhar();
+        if (falhas.length) $('#lote-colar-msg', m).textContent = msg; else toast(msg, 'ok');
+      };
+      $$('#lote-corpo tr[data-id]', m).forEach((tr) => {
+        const r = lista().find((x) => x.id === Number(tr.dataset.id));
+        $$('[data-c]', tr).forEach((el) => {
+          const c = el.dataset.c;
+          const mudou = () => {
+            r[c] = el.value;
+            if (S.aba === 'dinheiro' && c === 'data') {
+              $('[data-sem]', tr).textContent = diaSemanaDe(r.data);
+              const dd = diaDoMes(r.data);
+              $('[data-atual]', tr).innerHTML = dd ? `${fmt(dd.dinheiro)} <span class="suave peq">${dd.dinheiroManual !== null && dd.dinheiroManual !== undefined ? '✎ digitado' : dd.dinheiroPdv !== null ? 'PDV' : ''}</span>` : '<span class="suave">—</span>';
+            }
+            pintarRodape();
+          };
+          el.addEventListener('input', mudou); el.addEventListener('change', mudou);
+          if (c === 'valor') el.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (e.ctrlKey || e.metaKey) { $('[data-a=s]', m).click(); return; }
+            const trs = $$('#lote-corpo tr[data-id]', m);
+            if (trs[trs.length - 1] === tr) acrescentar(1);
+            else { const prox = trs[trs.indexOf(tr) + 1]; const a = $(S.aba === 'despesas' ? '[data-c=forn]' : '[data-c=valor]', prox); if (a) a.focus(); }
+          });
+        });
+      });
+      function duplicar(id) {
+        const L = lista(); const i = L.findIndex((x) => x.id === id); if (i < 0) return;
+        const c = Object.assign({}, L[i], { id: ++seq, erro: '' });
+        if (S.aba === 'dinheiro') { c.data = proximoDia(L[i].data); c.valor = L[i].valor; }
+        L.splice(i + 1, 0, c); desenhar();
+        const tr = $(`#lote-corpo tr[data-id="${c.id}"]`, m); const alvo = tr && $('[data-c=valor]', tr); if (alvo) { alvo.focus(); alvo.select(); }
+      }
+      $$('[data-dup]', m).forEach((b) => b.onclick = () => duplicar(Number(b.dataset.dup)));
+      $('#lote-rep', m).onclick = () => {
+        const L = lista(); const prenchidas = L.filter((r) => (S.aba === 'despesas' ? !vazia(r) : String(r.valor).trim() !== ''));
+        if (!prenchidas.length) { toast('Preencha uma linha primeiro para repetir.', 'erro'); return; }
+        duplicar(prenchidas[prenchidas.length - 1].id);
+      };
+      $$('[data-rm]', m).forEach((b) => b.onclick = () => {
+        const L = lista(); const i = L.findIndex((x) => x.id === Number(b.dataset.rm));
+        if (i >= 0) L.splice(i, 1);
+        if (!L.length) L.push(S.aba === 'despesas' ? novaDesp() : novoDin());
+        desenhar();
+      });
+      $('[data-a=n]', m).onclick = async () => {
+        const mexeu = S.desp.some((r) => !vazia(r)) || S.din.some((r) => String(r.valor).trim());
+        if (mexeu && !(await confirmar('Descartar a lista?', 'O que você digitou e ainda não salvou será perdido.', 'Descartar'))) return;
+        fecharModal();
+      };
+      $('[data-a=s]', m).onclick = salvar;
+    }
+    let salvando = false;
+    async function salvar() {
+      if (salvando) return;
+      const desp = S.aba === 'despesas';
+      const L = lista();
+      const aSalvar = L.filter((r) => (desp ? !vazia(r) : String(r.valor).trim() !== ''));
+      $('#lote-erro', m).textContent = '';
+      if (!aSalvar.length) { $('#lote-erro', m).textContent = 'Preencha pelo menos uma linha.'; return; }
+      // valida tudo antes de gravar qualquer coisa
+      let invalidas = 0;
+      aSalvar.forEach((r) => {
+        r.erro = '';
+        const v = valorDe(r);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.data || '')) r.erro = 'Informe a data.';
+        else if (desp && !String(r.forn || '').trim()) r.erro = 'Informe o fornecedor.';
+        else if (v === null || Number.isNaN(v)) r.erro = 'Valor inválido.';
+        else if (desp && v <= 0) r.erro = 'O valor da despesa precisa ser maior que zero.';
+        else if (!desp && v < 0) r.erro = 'O dinheiro não pode ser negativo.';
+        if (r.erro) invalidas++;
+      });
+      if (invalidas) { desenhar(); $('#lote-erro', m).textContent = `Corrija ${invalidas} linha(s) marcada(s) e salve de novo. Nada foi gravado.`; return; }
+      // dinheiro: se o mesmo dia aparece duas vezes, vale a última linha
+      const gravar = desp ? aSalvar : aSalvar.filter((r, i) => aSalvar.map((x) => x.data).lastIndexOf(r.data) === i);
+      let ok = 0; const falhou = [];
+      salvando = true;
+      const botoes = $$('.modal-acoes button', m), btnSalvar = $('[data-a=s]', m);
+      botoes.forEach((b) => { b.disabled = true; });
+      let feitos = 0;
+      for (const r of gravar) {
+        btnSalvar.textContent = `Salvando ${++feitos} de ${gravar.length}…`;
+        try {
+          if (desp) {
+            const dados = { data: r.data, valor: valorDe(r), fornecedor: r.forn.trim(), descricao: (r.desc || '').trim(), formaPagamento: r.forma, observacao: '' };
+            if (r.cat) dados.categoria = r.cat;
+            await api('salvarDespesa', dados, { silencio: true });
+          } else await api('salvarDinheiro', { data: r.data, manual: valorDe(r) }, { silencio: true });
+          ok++; r.salvo = true;
+        } catch (e) { r.erro = e.message || 'Não foi possível salvar.'; falhou.push(r); }
+      }
+      salvando = false;
+      S[desp ? 'desp' : 'din'] = falhou.slice();
+      if (!S[desp ? 'desp' : 'din'].length) S[desp ? 'desp' : 'din'].push(desp ? novaDesp() : novoDin());
+      await carregarMes(false, true);
+      if (!falhou.length) {
+        fecharModal();
+        toast(desp ? `${ok} despesa(s) lançada(s).` : `Dinheiro de ${ok} dia(s) salvo.`, 'ok');
+        return;
+      }
+      toast(`${ok} salva(s). ${falhou.length} com erro — veja as linhas marcadas.`, 'erro');
+      desenhar();
+    }
+    desenhar();
+  });
+}
+
 
 // ------------------------------------------------------------- administração
 $$('#a-abas button').forEach((b) => b.onclick = () => abrirAba(b.dataset.aba));
